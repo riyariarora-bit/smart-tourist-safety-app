@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Map & Safety Zones</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+    <div class="header bg-white shadow-md p-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold text-gray-800">My Location & Safety Zones</h1>
+        <a href="mobiletourist.html" class="text-blue-600 font-semibold">← Back to App</a>
+    </div>
+    
+    <div id="tourist-map" style="height: calc(100vh - 64px);"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Map ko initialize karein (Shillong par centered)
+            const map = L.map('tourist-map').setView([25.5788, 91.8933], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            let userMarker; // User ke marker ko store karne ke liye variable
+
+            // 2. Tourist ki live location track karein
+            if (navigator.geolocation) {
+                navigator.geolocation.watchPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+
+                    // Map ko user ki location par center karein
+                    map.setView([lat, lng], 16);
+
+                    // Agar marker pehle se hai to use update karein, warna naya banayein
+                    if (userMarker) {
+                        userMarker.setLatLng([lat, lng]);
+                    } else {
+                        userMarker = L.marker([lat, lng]).addTo(map).bindPopup('<b>You are here</b>').openPopup();
+                    }
+                }, function() {
+                    alert('Could not get your location. Please enable location services.');
+                });
+            }
+
+            // 3. Alag-alag zones ko map par dikhayein
+            
+            // Green Circle for Safe Zone
+            L.circle([25.5788, 91.8933], {
+                color: 'green',
+                fillColor: '#22c55e',
+                fillOpacity: 0.3,
+                radius: 1000 // 1 km radius
+            }).addTo(map).bindPopup('<b>Police Bazar Safe Zone</b><br>Well-patrolled area.');
+
+            // Yellow Circle for Caution Zone
+            L.circle([25.56, 91.87], {
+                color: 'orange',
+                fillColor: '#f59e0b',
+                fillOpacity: 0.3,
+                radius: 500
+            }).addTo(map).bindPopup('<b>Elephant Falls Trail</b><br>Caution: Slippery paths.');
+
+            // Red Circle for Unsafe/Restricted Zone
+            L.circle([25.59, 91.90], {
+                color: 'red',
+                fillColor: '#ef4444',
+                fillOpacity: 0.3,
+                radius: 400
+            }).addTo(map).bindPopup('<b>Restricted Forest Area</b><br>Warning: Do not enter.');
+
+            // 4. Map par Legend (Soochna) add karein
+            const legend = L.control({position: 'bottomright'});
+
+            legend.onAdd = function (map) {
+                const div = L.DomUtil.create('div', 'info legend');
+                div.style.backgroundColor = 'white';
+                div.style.padding = '10px';
+                div.style.borderRadius = '5px';
+                div.style.boxShadow = '0 0 15px rgba(0,0,0,0.2)';
+                
+                div.innerHTML = `
+                    <h4 style="margin-top:0; font-weight:bold;">Zone Key</h4>
+                    <div style="display:flex; align-items:center;"><i style="background:#22c55e; width:18px; height:18px; border-radius:50%; margin-right:8px;"></i> Safe Zone</div>
+                    <div style="display:flex; align-items:center;"><i style="background:#f59e0b; width:18px; height:18px; border-radius:50%; margin-right:8px;"></i> Caution Zone</div>
+                    <div style="display:flex; align-items:center;"><i style="background:#ef4444; width:18px; height:18px; border-radius:50%; margin-right:8px;"></i> Unsafe Zone</div>
+                `;
+                return div;
+            };
+
+            legend.addTo(map);
+        });
+    </script>
+</body>
+</html>

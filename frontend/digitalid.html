@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tourist Digital ID - Confirmation</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #10b981 0%, #1d4ed8 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 24px; margin-bottom: 5px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .digital-id-preview { background: #f1f5f9; padding: 30px; text-align: center; }
+        .id-card { background: white; color: #1e293b; border-radius: 12px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; }
+        .id-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .id-badge { background: #10b981; color: white; padding: 4px 10px; border-radius: 15px; font-size: 10px; font-weight: bold; }
+        .id-content { display: flex; gap: 20px; align-items: center; }
+        .id-photo { width: 80px; height: 80px; background: #e2e8f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 32px; color: #64748b; }
+        .id-details { text-align: left; flex: 1; }
+        .id-details .name { font-size: 20px; font-weight: bold; margin-bottom: 5px; }
+        .id-details .info { font-size: 12px; color: #64748b; margin-bottom: 3px; }
+        .qr-code { width: 120px; height: 120px; margin: 25px auto 10px auto; }
+        .next-steps { padding: 30px; text-align: left; }
+        .next-steps h4 { color: #1e293b; margin-bottom: 15px; font-size: 18px; }
+        .next-steps ul { color: #475569; line-height: 1.8; padding-left: 20px; font-size: 14px; }
+        .next-steps a { color: #1d4ed8; text-decoration: none; font-weight: bold; }
+        .next-steps a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ Registration Successful!</h1>
+            <p>Your Digital Tourist ID has been generated.</p>
+        </div>
+
+        <div class="digital-id-preview">
+            <div class="id-card">
+                <div class="id-header">
+                    <h4>Tourist Digital ID</h4>
+                    <div class="id-badge">VERIFIED</div>
+                </div>
+                <div class="id-content">
+                    <div class="id-photo">👤</div>
+                    <div class="id-details">
+                        <div class="name" id="previewName">Loading...</div>
+                        <div class="info"><strong>ID:</strong> <span id="previewId">Loading...</span></div>
+                    </div>
+                </div>
+                <img id="qrCodeImg" class="qr-code" alt="QR Code">
+            </div>
+        </div>
+
+        <div class="next-steps">
+            <h4>📱 What to do now?</h4>
+            <ul>
+                <li>
+                    <a id="mobileAppLink" href="#"><strong>Click here to open your Safety App</strong></a>
+                </li>
+                <li>A copy of this Digital ID has been sent to your email.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+    <script>
+        window.addEventListener('load', () => {
+            // 1. URL se data nikalo
+            const params = new URLSearchParams(window.location.search);
+            const touristId = params.get('id');
+            const touristName = params.get('name');
+
+            // 2. ID card par data dikhao
+            if (touristId && touristName) {
+                document.getElementById('previewName').textContent = touristName;
+                document.getElementById('previewId').textContent = touristId;
+
+                // 3. QR Code banao
+                new QRious({
+                    element: document.getElementById('qrCodeImg'),
+                    value: `TouristID:${touristId}\nName:${touristName}`,
+                    size: 120
+                });
+
+                // --- 4. YAHAN LINK BAN RAHA HAI ---
+                // 'mobileAppLink' wale link ko dhundho aur uska href update karo
+                const mobileAppLink = document.getElementById('mobileAppLink');
+                if (mobileAppLink) {
+                    mobileAppLink.href = `mobiletourist.html?id=${touristId}`;
+                }
+
+            } else {
+                document.getElementById('previewName').textContent = "Details Not Found";
+                document.getElementById('previewId').textContent = "Error";
+            }
+        });
+    </script>
+</body>
+</html>

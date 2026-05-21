@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Emergency Response Center</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #fef2f2, #fff7ed, #fef9c3);
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: auto;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .flex { display: flex; align-items: center; justify-content: space-between; }
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-right: 5px;
+    }
+    .btn-blue { background: #3b82f6; color: white; }
+    .btn-green { background: #22c55e; color: white; }
+    .btn-orange { background: #f97316; color: white; }
+    .btn-red { background: #ef4444; color: white; }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .critical { background: #fecaca; color: #b91c1c; }
+    .high { background: #fed7aa; color: #c2410c; }
+    .medium { background: #ffedd5; color: #c2410c; }
+    .active { background: #fee2e2; color: #dc2626; }
+    .investigation { background: #ffedd5; color: #c2410c; }
+    .resolved { background: #dcfce7; color: #166534; }
+    .emergency {
+      border: 2px solid #e5e7eb;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      cursor: pointer;
+      transition: border-color 0.3s;
+    }
+    .emergency:hover {
+      border-color: #3b82f6;
+    }
+    .modal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      align-items: center; justify-content: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      max-width: 600px;
+      width: 90%;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card flex">
+      <h1>🚨 Emergency Response Center</h1>
+      <div class="badge active" id="activeAlertsBadge">...</div>
+    </div>
+
+    <div class="flex" style="gap:20px; align-items:flex-start;">
+      <div style="flex:2;">
+        <div class="card">
+          <h2>⚡ Active & Recent Emergencies</h2>
+          <div id="emergencyList">
+            <p>Loading emergency reports...</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1;">
+        <div class="card">
+          <h2>👮 Response Units (Static Demo)</h2>
+          <div id="unitList">
+            </div>
+        </div>
+        <div class="card">
+          <h2>Quick Actions</h2>
+          <button class="btn btn-red">🚨 Broadcast Alert</button>
+          <button class="btn btn-blue">📞 Emergency Contacts</button>
+          <button class="btn btn-green">📄 Generate Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="emergencyModal">
+    <div class="modal-content">
+      <h2>Emergency Details</h2>
+      <p id="modalContent" style="white-space: pre-wrap;"></p>
+      <button class="btn btn-blue" onclick="generateFIR()">📄 Generate E-FIR</button>
+      <button class="btn btn-green">📞 Contact Tourist</button>
+      <button class="btn btn-orange">📢 Send Alert</button>
+      <button class="btn btn-red" onclick="closeModal()">❌ Close</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const token = localStorage.getItem('accessToken');
+        if (!token) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        fetchEmergencyReports(token);
+        renderStaticUnits(); // Render the static response units
+    });
+
+    function fetchEmergencyReports(token) {
+        fetch('http://127.0.0.1:5000/api/alerts', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        })
+        .then(response => {
+            if (response.status === 401 || response.status === 422) {
+                localStorage.removeItem('accessToken');
+                window.location.href = 'login.html';
+                return Promise.reject('Unauthorized'); // Stop further processing
+            }
+            return response.json();
+        })
+        .then(emergencies => {
+            const list = document.getElementById("emergencyList");
+            const activeAlertsBadge = document.getElementById('activeAlertsBadge');
+            list.innerHTML = ''; // Clear "Loading..." message
+
+            const activeCount = emergencies.filter(e => e.status.toLowerCase() === 'active').length;
+            activeAlertsBadge.textContent = `${activeCount} Active Alerts`;
+
+            if (!emergencies || emergencies.length === 0) {
+                list.innerHTML = '<p>No emergency reports found.</p>';
+                return;
+            }
+
+            emergencies.forEach(e => {
+                const div = document.createElement("div");
+                div.className = "emergency";
+                div.innerHTML = `
+                    <strong>${e.type}</strong> 
+                    <span class="badge ${e.severity.toLowerCase()}">${e.severity}</span><br/>
+                    <strong>Tourist:</strong> ${e.touristName}<br/>
+                    <strong>Location:</strong> ${e.location}<br/>
+                    <small><strong>Status:</strong> ${e.status} | <strong>Time:</strong> ${e.timestamp}</small>
+                `;
+                div.onclick = () => openModal(e);
+                list.appendChild(div);
+            });
+        })
+        .catch(error => {
+            if (error !== 'Unauthorized') {
+                console.error('Error fetching alerts:', error);
+                document.getElementById("emergencyList").innerHTML = '<p>Failed to load emergency reports.</p>';
+            }
+        });
+    }
+
+    function renderStaticUnits() {
+        // This remains static as we don't have a backend for it yet
+        const units = [
+            { id: "Unit-01", name: "Police Station Alpha", status: "Available", location: "Guwahati" },
+            { id: "Unit-02", name: "Tourist Police Beta", status: "On Duty", location: "Shillong" },
+            { id: "Unit-03", name: "Rescue Team Gamma", status: "Busy", location: "Cherrapunji" }
+        ];
+        const unitList = document.getElementById("unitList");
+        unitList.innerHTML = '';
+        units.forEach(u => {
+            const div = document.createElement("div");
+            div.className = "emergency"; // Reusing style
+            div.innerHTML = `
+                <strong>${u.name}</strong><br/>
+                Status: ${u.status}<br/>
+                Location: ${u.location}<br/>
+            `;
+            unitList.appendChild(div);
+        });
+    }
+
+    function openModal(e) {
+        const content = `Type: ${e.type} (${e.id})
+Severity: ${e.severity}
+Status: ${e.status}
+Tourist: ${e.touristName}
+Location: ${e.location}
+Time: ${e.timestamp}
+Description: ${e.description}`;
+        document.getElementById("modalContent").innerText = content;
+        document.getElementById("emergencyModal").style.display = "flex";
+    }
+
+    function closeModal() {
+        document.getElementById("emergencyModal").style.display = "none";
+    }
+
+    function generateFIR() {
+        alert("✅ E-FIR Generated Successfully and sent to nearest police station!");
+    }
+  </script>
+</body>
+</html>

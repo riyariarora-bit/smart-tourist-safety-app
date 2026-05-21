@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Identity Verification - Tourist Safety</title>
+    <style>
+        /* All your existing CSS styles remain unchanged... */
+        body { font-family: 'Arial', sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; color: white; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .blockchain-panel, .verification-panel { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,0.1); border-radius: 16px; padding: 30px; }
+        .panel-title { font-size: 20px; margin-bottom: 20px; color: #60a5fa; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; }
+        .form-group input { width: 100%; padding: 12px 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,0.2); border-radius: 8px; color: white; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; }
+        .verification-result { background: rgba(0,0,0,0.2); padding: 20px; border-radius: 12px; margin-top: 20px; display: none; }
+        .verification-result.success { border-left: 4px solid #34d399; }
+        .verification-result.error { border-left: 4px solid #f87171; }
+        .result-header { display: flex; justify-content: space-between; align-items: center; }
+        .result-status { font-size: 12px; padding: 4px 8px; border-radius: 4px; }
+        .status-verified { background: #34d399; color: #064e3b; }
+        .status-failed { background: #f87171; color: #7f1d1d; }
+        .detail-item { background: rgba(255,255,255,0.05); padding: 10px; border-radius: 6px; }
+        .detail-label { font-size: 10px; opacity: 0.7; }
+        .detail-value { font-size: 12px; font-weight: 500; }
+        /* Other styles */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header"><h1>🔗 Blockchain Identity Verification</h1></div>
+
+        <div class="main-grid">
+            <div class="blockchain-panel">
+                 <div class="panel-title">⛓️ Network Status</div>
+                 </div>
+            <div class="verification-panel">
+                <div class="panel-title">🔐 Identity Verification</div>
+                <div class="verification-form">
+                    <div class="form-group">
+                        <label for="touristId">Tourist ID</label>
+                        <input type="text" id="touristId" placeholder="Enter Tourist ID (e.g., TID-2025-123456)">
+                    </div>
+                    <button class="btn btn-primary" id="verifyBtn">🔍 Verify Identity</button>
+                </div>
+
+                <div class="verification-result" id="verificationResult">
+                    <div class="result-header">
+                        <div class="result-title" id="resultTitle"></div>
+                        <div class="result-status" id="resultStatus"></div>
+                    </div>
+                    <div id="resultDetails" style="margin-top: 15px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('accessToken');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const verifyBtn = document.getElementById('verifyBtn');
+            verifyBtn.addEventListener('click', () => verifyIdentity(token));
+        });
+
+        function verifyIdentity(token) {
+            const touristId = document.getElementById('touristId').value;
+            if (!touristId) {
+                alert('Please enter a Tourist ID.');
+                return;
+            }
+
+            document.getElementById('verifyBtn').textContent = 'Verifying...';
+            document.getElementById('verifyBtn').disabled = true;
+
+            fetch('http://127.0.0.1:5000/api/identity/verify', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ touristId: touristId })
+            })
+            .then(response => response.json())
+            .then(result => {
+                displayVerificationResult(result);
+            })
+            .catch(error => {
+                console.error('Verification error:', error);
+                alert('An error occurred during verification.');
+            })
+            .finally(() => {
+                document.getElementById('verifyBtn').textContent = '🔍 Verify Identity';
+                document.getElementById('verifyBtn').disabled = false;
+            });
+        }
+
+        function displayVerificationResult(result) {
+            const resultDiv = document.getElementById('verificationResult');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultStatus = document.getElementById('resultStatus');
+            const resultDetails = document.getElementById('resultDetails');
+            
+            if (result.isValid) {
+                resultDiv.className = 'verification-result success';
+                resultTitle.textContent = 'Identity Verified Successfully';
+                resultStatus.className = 'result-status status-verified';
+                resultStatus.textContent = 'VERIFIED';
+                resultDetails.innerHTML = `
+                    <div class="detail-item"><div class="detail-label">Tourist ID</div><div class="detail-value">${result.touristId}</div></div>
+                    <div class="detail-item"><div class="detail-label">Name</div><div class="detail-value">${result.name}</div></div>
+                    <div class="detail-item"><div class="detail-label">Block Number</div><div class="detail-value">${result.blockNumber}</div></div>
+                    <div class="detail-item"><div class="detail-label">Tx Hash</div><div class="detail-value">${result.txHash}</div></div>
+                `;
+            } else {
+                resultDiv.className = 'verification-result error';
+                resultTitle.textContent = 'Verification Failed';
+                resultStatus.className = 'result-status status-failed';
+                resultStatus.textContent = 'INVALID';
+                resultDetails.innerHTML = `<p>${result.message || 'The provided ID could not be verified.'}</p>`;
+            }
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

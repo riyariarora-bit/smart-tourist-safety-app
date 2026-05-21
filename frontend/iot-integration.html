@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IoT & Smart Wearables Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-blue-50 to-cyan-50 p-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-6 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+          <div class="bg-blue-100 p-3 rounded-lg"><i data-lucide="watch" class="h-8 w-8 text-blue-600"></i></div>
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900">IoT & Smart Wearables</h1>
+            <p class="text-gray-600">Real-time monitoring and device management</p>
+          </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6" id="statsGrid">
+        <p>Loading stats...</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg p-6">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">Connected Devices (<span id="deviceCount">0</span>)</h2>
+      <div id="deviceList" class="space-y-4">
+        <p>Loading devices...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        lucide.createIcons();
+        const token = localStorage.getItem('accessToken');
+        if (!token) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        fetch('http://127.0.0.1:5000/api/devices', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        })
+        .then(response => response.json())
+        .then(devices => {
+            renderPage(devices);
+        })
+        .catch(error => console.error("Failed to load IoT data:", error));
+    });
+
+    function renderPage(devices = []) {
+        const deviceList = document.getElementById("deviceList");
+        const deviceCount = document.getElementById("deviceCount");
+        const statsGrid = document.getElementById("statsGrid");
+
+        // --- Update Stats Cards ---
+        const total = devices.length;
+        const active = devices.filter(d => d.status.toLowerCase() === 'online').length;
+        const lowBattery = devices.filter(d => d.battery < 20).length;
+        const offline = devices.filter(d => d.status.toLowerCase() === 'offline').length;
+        
+        deviceCount.textContent = total;
+        
+        const stats = [
+            { label: "Total Devices", value: total, color: "text-blue-600", icon: "watch" },
+            { label: "Active Now", value: active, color: "text-green-600", icon: "activity" },
+            { label: "Low Battery", value: lowBattery, color: "text-yellow-600", icon: "battery" },
+            { label: "Offline", value: offline, color: "text-gray-600", icon: "wifi-off" }
+        ];
+        statsGrid.innerHTML = '';
+        stats.forEach(stat => {
+            statsGrid.innerHTML += `
+                <div class="bg-white rounded-lg shadow-lg p-4">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500">${stat.label}</p>
+                      <p class="text-2xl font-bold ${stat.color}">${stat.value}</p>
+                    </div>
+                    <i data-lucide="${stat.icon}" class="h-8 w-8 ${stat.color}"></i>
+                  </div>
+                </div>`;
+        });
+
+        // --- Render Device List ---
+        deviceList.innerHTML = '';
+        if (devices.length > 0) {
+            devices.forEach(d => {
+                const batteryColor = d.battery < 20 ? 'text-red-600' : d.battery < 50 ? 'text-yellow-600' : 'text-green-600';
+                deviceList.innerHTML += `
+                    <div class="border-2 border-gray-200 rounded-lg p-4">
+                      <div class="flex justify-between items-start">
+                        <div>
+                          <h3 class="font-semibold text-gray-900">${d.type} (${d.id})</h3>
+                          <p class="text-sm text-gray-600">Assigned to: ${d.tourist}</p>
+                        </div>
+                        <span class="px-2 py-1 rounded-full text-xs font-medium bg-gray-100">${d.status}</span>
+                      </div>
+                      <div class="mt-3 text-center text-sm font-medium ${batteryColor}">
+                        ${d.battery}% Battery
+                      </div>
+                    </div>`;
+            });
+        } else {
+            deviceList.innerHTML = '<p>No IoT devices found.</p>';
+        }
+        
+        lucide.createIcons();
+    }
+</script>
+</body>
+</html>

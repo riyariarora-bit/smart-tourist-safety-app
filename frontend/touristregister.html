@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tourist Registration Portal - Smart Safety System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #06b6d4 100%);
+            min-height: 100vh;
+            color: #334155;
+        }
+
+        .registration-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .registration-type-selector {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .type-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .type-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .type-card.active {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .type-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .type-title {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .type-subtitle {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .registration-form {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #1e293b;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-group.required label::after {
+            content: ' *';
+            color: #ef4444;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item:hover {
+            background: #eff6ff;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .emergency-contacts {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .contact-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .add-contact-btn {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .add-contact-btn:hover {
+            background: #d97706;
+            transform: translateY(-1px);
+        }
+
+        .file-upload-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .file-upload-zone:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .file-upload-zone.dragover {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #94a3b8;
+            margin-bottom: 15px;
+        }
+
+        .sidebar-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .info-title {
+            font-size: 18px;
+            color: #1e293b;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .requirement-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .requirement-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .requirement-list li:last-child {
+            border-bottom: none;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e2e8f0;
+        }
+
+        .status-indicator.completed {
+            background: #10b981;
+        }
+
+        .registration-progress {
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #1e293b;
+            text-align: center;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            padding-top: 30px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .language-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .language-btn {
+            background: rgba(255,255,255,0.9);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 1001;
+            display: none;
+        }
+
+        .notification.success {
+            border-left: 4px solid #10b981;
+        }
+
+        .notification.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        .notification.warning {
+            border-left: 4px solid #f59e0b;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .contact-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .registration-type-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="language-selector">
+        <select class="language-btn" id="languageSelect">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="as">অসমীয়া</option>
+            <option value="bn">বাংলা</option>
+            <option value="kh">Khasi</option>
+            <option value="ga">Garo</option>
+        </select>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <div class="registration-container">
+        <div class="header">
+            <h1>🛡️ Tourist Registration Portal</h1>
+            <p>Register yourself for safe and secure travel experience in Northeast India</p>
+            
+            <div class="registration-type-selector">
+                <div class="type-card active" onclick="selectRegistrationType('individual')">
+                    <div class="type-icon">👤</div>
+                    <div class="type-title">Individual</div>
+                    <div class="type-subtitle">Single traveler</div>
+                </div>
+                <div class="type-card" onclick="selectRegistrationType('family')">
+                    <div class="type-icon">👨‍👩‍👧‍👦</div>
+                    <div class="type-title">Family</div>
+                    <div class="type-subtitle">Family group</div>
+                </div>
+                <div class="type-card" onclick="selectRegistrationType('group')">
+                    <div class="type-icon">👥</div>
+                    <div class="type-title">Group</div>
+                    <div class="type-subtitle">Tourist group</div>
+                </div>
+                <div class="type-card" onclick="selectRegistrationType('business')">
+                    <div class="type-icon">💼</div>
+                    <div class="type-title">Business</div>
+                    <div class="type-subtitle">Business travel</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="registration-form">
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <span>📋</span>
+                        Personal Information
+                    </h2>
+                    
+                    <div class="form-grid">
+                        <div class="form-group required">
+                            <label>Full Name (as per ID)</label>
+                            <input type="text" id="fullName" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group required">
+                            <label>Date of Birth</label>
+                            <input type="date" id="dateOfBirth" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group required">
+                            <label>Gender</label>
+                            <select id="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                                <option value="prefer-not-to-say">Prefer not to say</option>
+                            </select>
+                        </div>
+                        <div class="form-group required">
+                            <label>Nationality</label>
+                            <select id="nationality" required>
+                                <option value="">Select Nationality</option>
+                                <option value="indian">Indian</option>
+                                <option value="us">United States</option>
+                                <option value="uk">United Kingdom</option>
+                                <option value="canada">Canada</option>
+                                <option value="australia">Australia</option>
+                                <option value="germany">Germany</option>
+                                <option value="france">France</option>
+                                <option value="japan">Japan</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group required">
+                            <label>Mobile Number</label>
+                            <input type="tel" id="mobile" placeholder="+91-9876543210" required>
+                        </div>
+                        <div class="form-group required">
+                            <label>Email Address</label>
+                            <input type="email" id="email" placeholder="your.email@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Permanent Address</label>
+                        <textarea id="address" rows="3" placeholder="Enter your permanent address"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <span>✈️</span>
+                        Travel Information
+                    </h2>
+                    
+                    <div class="form-grid">
+                        <div class="form-group required">
+                            <label>Purpose of Visit</label>
+                            <select id="purpose" required>
+                                <option value="">Select Purpose</option>
+                                <option value="tourism">Tourism</option>
+                                <option value="business">Business</option>
+                                <option value="education">Education</option>
+                                <option value="medical">Medical</option>
+                                <option value="family">Family Visit</option>
+                                <option value="research">Research</option>
+                                <option value="conference">Conference/Event</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Duration of Stay (days)</label>
+                            <input type="number" id="duration" min="1" max="365" placeholder="Number of days">
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group required">
+                            <label>Arrival Date</label>
+                            <input type="date" id="arrivalDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Departure Date</label>
+                            <input type="date" id="departureDate">
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Accommodation Type</label>
+                            <select id="accommodationType">
+                                <option value="">Select Type</option>
+                                <option value="hotel">Hotel</option>
+                                <option value="resort">Resort</option>
+                                <option value="guesthouse">Guest House</option>
+                                <option value="homestay">Homestay</option>
+                                <option value="friends">Friends/Relatives</option>
+                                <option value="camping">Camping</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Primary Destination</label>
+                            <select id="primaryDestination">
+                                <option value="">Select Destination</option>
+                                <option value="shillong">Shillong</option>
+                                <option value="cherrapunji">Cherrapunji</option>
+                                <option value="mawlynnong">Mawlynnong</option>
+                                <option value="dawki">Dawki</option>
+                                <option value="jowai">Jowai</option>
+                                <option value="tura">Tura</option>
+                                <option value="kohima">Kohima</option>
+                                <option value="imphal">Imphal</option>
+                                <option value="manali">Manali</option>
+                                <option value="outi">Ooty</option>
+                                <option value="shimla">Shimla</option>
+                                <option value="jammu">Jammu</option>
+                                <option value="kashmir">Kashmir</option>
+                                <option value="darjeeling">Darjeeling</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <span>🚨</span>
+                        Emergency Contacts
+                    </h2>
+                    
+                    <div class="emergency-contacts">
+                        <h4 style="color: #92400e; margin-bottom: 15px;">Emergency Contact Information</h4>
+                        <p style="font-size: 12px; color: #92400e; margin-bottom: 20px;">
+                            Provide at least one emergency contact who can be reached in case of emergency.
+                        </p>
+                        
+                        <div id="emergencyContactsList">
+                            <div class="contact-item">
+                                <input type="text" placeholder="Full Name" class="emergency-name" required>
+                                <input type="text" placeholder="Relationship" class="emergency-relation" required>
+                                <input type="tel" placeholder="Phone Number" class="emergency-phone" required>
+                                <button type="button" class="btn btn-secondary" onclick="removeEmergencyContact(this)">Remove</button>
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="add-contact-btn" onclick="addEmergencyContact()">
+                            + Add Emergency Contact
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <span>🏥</span>
+                        Health & Medical Information
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label>Medical Conditions (if any)</label>
+                        <textarea id="medicalConditions" rows="3" placeholder="List any medical conditions, allergies, or health concerns"></textarea>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Blood Group</label>
+                            <select id="bloodGroup">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Travel Insurance</label>
+                            <input type="text" id="travelInsurance" placeholder="Insurance company and policy number">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <span>📄</span>
+                        Document Upload
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label>Primary ID (Aadhaar/Passport)</label>
+                        <div class="file-upload-zone" onclick="triggerFileUpload('primaryId')" ondrop="handleDrop(event, 'primaryId')" ondragover="handleDragOver(event)">
+                            <input type="file" id="primaryId" accept="image/*,.pdf" onchange="handleFileSelect(event, 'primaryId')" style="display: none;">
+                            <div class="upload-icon">📄</div>
+                            <div>Drop files here or click to browse</div>
+                            <small>Max 5MB • JPG, PNG, PDF</small>
+                        </div>
+                        <div id="primaryIdPreview"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Recent Photograph</label>
+                        <div class="file-upload-zone" onclick="triggerFileUpload('photograph')" ondrop="handleDrop(event, 'photograph')" ondragover="handleDragOver(event)">
+                            <input type="file" id="photograph" accept="image/*" onchange="handleFileSelect(event, 'photograph')" style="display: none;">
+                            <div class="upload-icon">📸</div>
+                            <div>Upload recent photograph</div>
+                            <small>Max 2MB • JPG, PNG</small>
+                        </div>
+                        <div id="photographPreview"></div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <span>⚙️</span>
+                        Safety Preferences
+                    </h2>
+                    
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="locationTracking" checked>
+                            <label for="locationTracking">Enable real-time location tracking</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="emergencyAlerts" checked>
+                            <label for="emergencyAlerts">Receive emergency alerts and zone warnings</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="healthMonitoring">
+                            <label for="healthMonitoring">Enable health monitoring (requires IoT device)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="familySharing">
+                            <label for="familySharing">Allow family members to track my location</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="touristAssistance" checked>
+                            <label for="touristAssistance">Receive tourist assistance notifications</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="terms" required>
+                            <label for="terms">I agree to the Terms and Conditions and Privacy Policy</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="dataConsent" required>
+                            <label for="dataConsent">I consent to data processing for safety monitoring purposes</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="emergencyConsent" required>
+                            <label for="emergencyConsent">I authorize emergency services to access my data in case of emergency</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="saveDraft()">Save as Draft</button>
+                    <button type="button" class="btn btn-primary" onclick="submitRegistration()">
+                        🚀 Complete Registration
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-info">
+                <div class="info-card">
+                    <div class="registration-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">Registration Progress: 0%</div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-title">
+                        <span>✅</span>
+                        Registration Requirements
+                    </div>
+                    <ul class="requirement-list">
+                        <li>
+                            <div class="status-indicator" id="personalInfoStatus"></div>
+                            Personal Information
+                        </li>
+                        <li>
+                            <div class="status-indicator" id="travelInfoStatus"></div>
+                            Travel Details
+                        </li>
+                        <li>
+                            <div class="status-indicator" id="emergencyContactStatus"></div>
+                            Emergency Contact
+                        </li>
+                        <li>
+                            <div class="status-indicator" id="documentsStatus"></div>
+                            Identity Documents
+                        </li>
+                        <li>
+                            <div class="status-indicator" id="consentStatus"></div>
+                            Terms & Consent
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-title">
+                        <span>🎯</span>
+                        Safety Benefits
+                    </div>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="padding: 8px 0; font-size: 14px; color: #64748b;">
+                            🆔 Digital Tourist ID with blockchain security
+                        </li>
+                        <li style="padding: 8px 0; font-size: 14px; color: #64748b;">
+                            📍 Real-time location tracking and geofencing
+                        </li>
+                        <li style="padding: 8px 0; font-size: 14px; color: #64748b;">
+                            🚨 24/7 emergency response system
+                        </li>
+                        <li style="padding: 8px 0; font-size: 14px; color: #64748b;">
+                            📱 Mobile app with panic button
+                        </li>
+                        <li style="padding: 8px 0; font-size: 14px; color: #64748b;">
+                            🏥 Health monitoring and assistance
+                        </li>
+                        <li style="padding: 8px 0; font-size: 14px; color: #64748b;">
+                            🌍 Multilingual support
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-title">
+                        <span>📞</span>
+                        Need Help?
+                    </div>
+                    <div style="font-size: 14px; color: #64748b; line-height: 1.6;">
+                        <p><strong>Tourist Helpline:</strong> 1800-XXX-XXXX</p>
+                        <p><strong>Email:</strong> help@tourism.gov.in</p>
+                        <p><strong>Emergency:</strong> 100 (Police), 108 (Ambulance)</p>
+                        <p style="margin-top: 15px;">
+                            <strong>Registration Centers:</strong><br>
+                            • Guwahati Airport<br>
+                            • Shillong Tourism Office<br>
+                            • Cherrapunji Visitor Center<br>
+                            • Major Hotels & Resorts
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let registrationData = {};
+        let currentRegistrationType = 'individual';
+        let uploadedFiles = {};
+
+        // Initialize registration system
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+            setupFormValidation();
+            loadDraftData();
+        });
+
+        // Registration type selection
+        function selectRegistrationType(type) {
+            currentRegistrationType = type;
+            
+            // Update UI
+            document.querySelectorAll('.type-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Show/hide relevant fields based on type
+            adjustFormForType(type);
+            showNotification(`Registration type changed to ${type}`, 'success');
+        }
+
+        function adjustFormForType(type) {
+            const groupFields = document.querySelector('#groupSize');
+            const businessFields = document.querySelector('#companyName');
+            
+            if (type === 'group') {
+                addGroupSpecificFields();
+            } else if (type === 'business') {
+                addBusinessSpecificFields();
+            } else if (type === 'family') {
+                addFamilySpecificFields();
+            }
+        }
+
+        function addGroupSpecificFields() {
+            if (!document.getElementById('groupSize')) {
+                const groupSection = document.createElement('div');
+                groupSection.className = 'form-grid';
+                groupSection.innerHTML = `
+                    <div class="form-group">
+                        <label>Group Size</label>
+                        <input type="number" id="groupSize" min="2" max="50" placeholder="Number of people">
+                    </div>
+                    <div class="form-group">
+                        <label>Group Leader Name</label>
+                        <input type="text" id="groupLeader" placeholder="Primary contact person">
+                    </div>
+                `;
+                
+                const personalInfoSection = document.querySelector('.form-section');
+                personalInfoSection.appendChild(groupSection);
+            }
+        }
+
+        function addBusinessSpecificFields() {
+            if (!document.getElementById('companyName')) {
+                const businessSection = document.createElement('div');
+                businessSection.className = 'form-grid';
+                businessSection.innerHTML = `
+                    <div class="form-group">
+                        <label>Company Name</label>
+                        <input type="text" id="companyName" placeholder="Your company name">
+                    </div>
+                    <div class="form-group">
+                        <label>Business Registration</label>
+                        <input type="text" id="businessReg" placeholder="Registration number">
+                    </div>
+                `;
+                
+                const personalInfoSection = document.querySelector('.form-section');
+                personalInfoSection.appendChild(businessSection);
+            }
+        }
+
+        function addFamilySpecificFields() {
+            if (!document.getElementById('familyMembers')) {
+                const familySection = document.createElement('div');
+                familySection.className = 'form-group';
+                familySection.innerHTML = `
+                    <label>Number of Family Members</label>
+                    <input type="number" id="familyMembers" min="2" max="20" placeholder="Including yourself">
+                `;
+                
+                const personalInfoSection = document.querySelector('.form-section');
+                personalInfoSection.appendChild(familySection);
+            }
+        }
+
+        // File upload handling
+        function triggerFileUpload(inputId) {
+            document.getElementById(inputId).click();
+        }
+
+        function handleFileSelect(event, inputId) {
+            const file = event.target.files[0];
+            if (file) {
+                if (validateFile(file, inputId)) {
+                    uploadedFiles[inputId] = file;
+                    displayFilePreview(file, inputId);
+                    updateProgress();
+                }
+            }
+        }
+
+        function handleDrop(event, inputId) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('dragover');
+            
+            const file = event.dataTransfer.files[0];
+            if (file) {
+                document.getElementById(inputId).files = event.dataTransfer.files;
+                if (validateFile(file, inputId)) {
+                    uploadedFiles[inputId] = file;
+                    displayFilePreview(file, inputId);
+                    updateProgress();
+                }
+            }
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('dragover');
+        }
+
+        function validateFile(file, inputId) {
+            const maxSizes = {
+                'primaryId': 5 * 1024 * 1024, // 5MB
+                'photograph': 2 * 1024 * 1024 // 2MB
+            };
+            
+            const allowedTypes = {
+                'primaryId': ['image/jpeg', 'image/png', 'application/pdf'],
+                'photograph': ['image/jpeg', 'image/png']
+            };
+            
+            if (file.size > maxSizes[inputId]) {
+                showNotification(`File size too large. Maximum ${maxSizes[inputId] / (1024 * 1024)}MB allowed.`, 'error');
+                return false;
+            }
+            
+            if (!allowedTypes[inputId].includes(file.type)) {
+                showNotification('Invalid file type. Please upload supported formats.', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function displayFilePreview(file, inputId) {
+            const previewDiv = document.getElementById(inputId + 'Preview');
+            previewDiv.innerHTML = `
+                <div style="background: #f0fdf4; border: 1px solid #86efac; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>${file.name}</strong><br>
+                            <small>${(file.size / 1024 / 1024).toFixed(2)} MB</small>
+                        </div>
+                        <button type="button" class="btn btn-secondary" onclick="removeFile('${inputId}')">Remove</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function removeFile(inputId) {
+            document.getElementById(inputId).value = '';
+            document.getElementById(inputId + 'Preview').innerHTML = '';
+            delete uploadedFiles[inputId];
+            updateProgress();
+        }
+
+        // Emergency contacts management
+        function addEmergencyContact() {
+            const contactsList = document.getElementById('emergencyContactsList');
+            const newContact = document.createElement('div');
+            newContact.className = 'contact-item';
+            newContact.innerHTML = `
+                <input type="text" placeholder="Full Name" class="emergency-name" required>
+                <input type="text" placeholder="Relationship" class="emergency-relation" required>
+                <input type="tel" placeholder="Phone Number" class="emergency-phone" required>
+                <button type="button" class="btn btn-secondary" onclick="removeEmergencyContact(this)">Remove</button>
+            `;
+            contactsList.appendChild(newContact);
+            updateProgress();
+        }
+
+        function removeEmergencyContact(button) {
+            if (document.querySelectorAll('.contact-item').length > 1) {
+                button.parentElement.remove();
+                updateProgress();
+            } else {
+                showNotification('At least one emergency contact is required', 'error');
+            }
+        }
+
+        // Form validation and progress tracking
+        function updateProgress() {
+            const requirements = {
+                personalInfo: validatePersonalInfo(),
+                travelInfo: validateTravelInfo(),
+                emergencyContact: validateEmergencyContacts(),
+                documents: validateDocuments(),
+                consent: validateConsent()
+            };
+            
+            let completed = 0;
+            const total = Object.keys(requirements).length;
+            
+            Object.keys(requirements).forEach(key => {
+                const statusElement = document.getElementById(key + 'Status');
+                if (requirements[key]) {
+                    statusElement.classList.add('completed');
+                    completed++;
+                } else {
+                    statusElement.classList.remove('completed');
+                }
+            });
+            
+            const progress = (completed / total) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Registration Progress: ${Math.round(progress)}%`;
+        }
+
+        function validatePersonalInfo() {
+            const required = ['fullName', 'dateOfBirth', 'gender', 'nationality', 'mobile', 'email'];
+            return required.every(field => document.getElementById(field)?.value.trim());
+        }
+
+        function validateTravelInfo() {
+            const required = ['purpose', 'arrivalDate'];
+            return required.every(field => document.getElementById(field)?.value.trim());
+        }
+
+        function validateEmergencyContacts() {
+            const contacts = document.querySelectorAll('.contact-item');
+            return Array.from(contacts).some(contact => {
+                const name = contact.querySelector('.emergency-name').value.trim();
+                const relation = contact.querySelector('.emergency-relation').value.trim();
+                const phone = contact.querySelector('.emergency-phone').value.trim();
+                return name && relation && phone;
+            });
+        }
+
+        function validateDocuments() {
+            return uploadedFiles.primaryId && uploadedFiles.photograph;
+        }
+
+        function validateConsent() {
+            const required = ['terms', 'dataConsent', 'emergencyConsent'];
+            return required.every(field => document.getElementById(field)?.checked);
+        }
+        function submitRegistration() {
+    if (!validateAllFields()) {
+        showNotification('Please complete all required fields', 'error');
+        return;
+    }
+    
+    showNotification('Processing registration...', 'info');
+    const registrationData = collectFormData(); // Assuming this function exists and collects form data
+    
+    fetch('http://127.0.0.1:5000/api/tourists/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...registrationData.personalInfo, ...registrationData.travelInfo }),
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            throw new Error(data.error);
+        }
+        showNotification('Registration successful! Redirecting...', 'success');
+        
+        // --- NEW: Prepare all details to send to the final ID page ---
+        const name = encodeURIComponent(data.full_name);
+        const nationality = encodeURIComponent(registrationData.personalInfo.nationality);
+        const validity = encodeURIComponent(registrationData.travelInfo.departureDate);
+
+        setTimeout(() => {
+            // Redirect with all the data in the URL
+            window.location.href = `digitalid.html?id=${data.digital_id}&name=${name}&nationality=${nationality}&validity=${validity}`;
+        }, 1500);
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification(`Registration Failed: ${error.message}`, 'error');
+    });
+}
+
+        
+        function validateAllFields() {
+            const requirements = {
+                personalInfo: validatePersonalInfo(),
+                travelInfo: validateTravelInfo(),
+                emergencyContact: validateEmergencyContacts(),
+                documents: validateDocuments(),
+                consent: validateConsent()
+            };
+            
+            return Object.values(requirements).every(req => req);
+        }
+
+        function collectFormData() {
+            const data = {
+                type: currentRegistrationType,
+                personalInfo: {
+                fullName: document.getElementById('fullName').value,
+                dateOfBirth: document.getElementById('dateOfBirth').value,
+                gender: document.getElementById('gender').value,
+                nationality: document.getElementById('nationality').value,
+                mobile: document.getElementById('mobile').value,
+                email: document.getElementById('email').value,
+                address: document.getElementById('address').value,
+                purpose: document.getElementById('purpose').value,
+                duration: document.getElementById('duration').value,
+                arrivalDate: document.getElementById('arrivalDate').value,
+                departureDate: document.getElementById('departureDate').value
+            },
+                travelInfo: {
+                    purpose: document.getElementById('purpose').value,
+                    duration: document.getElementById('duration').value,
+                    arrivalDate: document.getElementById('arrivalDate').value,
+                    departureDate: document.getElementById('departureDate').value,
+                    accommodationType: document.getElementById('accommodationType').value,
+                    primaryDestination: document.getElementById('primaryDestination').value
+                },
+                emergencyContacts: collectEmergencyContacts(),
+                healthInfo: {
+                    medicalConditions: document.getElementById('medicalConditions').value,
+                    bloodGroup: document.getElementById('bloodGroup').value,
+                    travelInsurance: document.getElementById('travelInsurance').value
+                },
+                preferences: {
+                    locationTracking: document.getElementById('locationTracking').checked,
+                    emergencyAlerts: document.getElementById('emergencyAlerts').checked,
+                    healthMonitoring: document.getElementById('healthMonitoring').checked,
+                    familySharing: document.getElementById('familySharing').checked,
+                    touristAssistance: document.getElementById('touristAssistance').checked
+                },
+                documents: uploadedFiles,
+                timestamp: new Date().toISOString()
+            };
+            
+            return data;
+        }
+
+        function collectEmergencyContacts() {
+            const contacts = [];
+            document.querySelectorAll('.contact-item').forEach(contact => {
+                const name = contact.querySelector('.emergency-name').value.trim();
+                const relation = contact.querySelector('.emergency-relation').value.trim();
+                const phone = contact.querySelector('.emergency-phone').value.trim();
+                
+                if (name && relation && phone) {
+                    contacts.push({ name, relation, phone });
+                }
+            });
+            return contacts;
+        }
+
+        function processRegistration() {
+            // Generate tourist ID
+            const touristId = generateTouristId();
+            
+            showNotification('Registration successful! Generating Digital ID...', 'success');
+            
+            setTimeout(() => {
+                showRegistrationSuccess(touristId);
+                clearDraftData();
+            }, 2000);
+        }
+
+        function generateTouristId() {
+            const prefix = 'TID';
+            const year = new Date().getFullYear();
+            const randomNum = Math.floor(Math.random() * 999999).toString().padStart(6, '0');
+            return `${prefix}-${year}-${randomNum}`;
+        }
+
+        function showRegistrationSuccess(touristId) {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 2000;
+            `;
+            
+            modal.innerHTML = `
+                <div style="background: white; padding: 40px; border-radius: 16px; text-align: center; max-width: 500px; margin: 20px;">
+                    <div style="font-size: 64px; margin-bottom: 20px;">✅</div>
+                    <h2 style="color: #10b981; margin-bottom: 15px;">Registration Successful!</h2>
+                    <p style="color: #64748b; margin-bottom: 25px;">
+                        Your tourist registration has been completed successfully.
+                    </p>
+                    <div style="background: #f0fdf4; padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+                        <strong style="color: #059669;">Tourist ID: ${touristId}</strong><br>
+                        <small style="color: #64748b;">Save this ID for your records</small>
+                    </div>
+                    <div style="background: #eff6ff; padding: 15px; border-radius: 8px; margin-bottom: 25px; font-size: 14px;">
+                        <strong>Next Steps:</strong><br>
+                        • Download the Tourist Safety mobile app<br>
+                        • Your digital ID will be sent to your email<br>
+                        • Visit registration center for device assignment<br>
+                        • Emergency contacts have been notified
+                    </div>
+                    <div style="display: flex; gap: 15px; justify-content: center;">
+                        <button onclick="downloadApp()" style="background: #10b981; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer;">
+                            Download App
+                        </button>
+                        <button onclick="location.reload()" style="background: #6b7280; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer;">
+                            Register Another
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function downloadApp() {
+            showNotification('Redirecting to app store...', 'info');
+            // In real implementation, redirect to app store
+        }
+
+        // Draft management
+        function saveDraft() {
+            const draftData = collectFormData();
+            localStorage.setItem('tourist_registration_draft', JSON.stringify(draftData));
+            showNotification('Draft saved successfully', 'success');
+        }
+
+        function loadDraftData() {
+            const draft = localStorage.getItem('tourist_registration_draft');
+            if (draft) {
+                try {
+                    const data = JSON.parse(draft);
+                    populateFormWithData(data);
+                    showNotification('Draft data loaded', 'info');
+                } catch (error) {
+                    console.error('Error loading draft:', error);
+                }
+            }
+        }
+
+        function populateFormWithData(data) {
+            // Populate personal info
+            if (data.personalInfo) {
+                Object.keys(data.personalInfo).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) element.value = data.personalInfo[key] || '';
+                });
+            }
+            
+            // Populate travel info
+            if (data.travelInfo) {
+                Object.keys(data.travelInfo).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) element.value = data.travelInfo[key] || '';
+                });
+            }
+            
+            // Update progress
+            setTimeout(() => updateProgress(), 500);
+        }
+
+        function clearDraftData() {
+            localStorage.removeItem('tourist_registration_draft');
+        }
+
+        // Form validation setup
+        function setupFormValidation() {
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('blur', validateField);
+                input.addEventListener('input', updateProgress);
+            });
+            
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updateProgress);
+            });
+        }
+
+        function validateField(event) {
+            const field = event.target;
+            const value = field.value.trim();
+            
+            // Email validation
+            if (field.type === 'email' && value) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(value)) {
+                    showFieldError(field, 'Please enter a valid email address');
+                    return;
+                }
+            }
+            
+            // Phone validation
+            if (field.type === 'tel' && value) {
+                const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+                if (!phoneRegex.test(value.replace(/\s/g, ''))) {
+                    showFieldError(field, 'Please enter a valid phone number');
+                    return;
+                }
+            }
+            
+            // Date validation
+            if (field.type === 'date' && value) {
+                const date = new Date(value);
+                const today = new Date();
+                
+                if (field.id === 'dateOfBirth' && date > today) {
+                    showFieldError(field, 'Birth date cannot be in the future');
+                    return;
+                }
+                
+                if (field.id === 'arrivalDate' && date < today) {
+                    showFieldError(field, 'Arrival date cannot be in the past');
+                    return;
+                }
+            }
+            
+            clearFieldError(field);
+        }
+
+        function showFieldError(field, message) {
+            clearFieldError(field);
+            const error = document.createElement('div');
+            error.className = 'field-error';
+            error.style.cssText = 'color: #ef4444; font-size: 12px; margin-top: 5px;';
+            error.textContent = message;
+            field.parentNode.appendChild(error);
+            field.style.borderColor = '#ef4444';
+        }
+
+        function clearFieldError(field) {
+            const existingError = field.parentNode.querySelector('.field-error');
+            if (existingError) existingError.remove();
+            field.style.borderColor = '#e2e8f0';
+        }
+
+        // Language support
+        document.getElementById('languageSelect').addEventListener('change', function() {
+            const language = this.value;
+            showNotification(`Language changed to ${this.options[this.selectedIndex].text}`, 'info');
+            // In real implementation, load language pack
+        });
+
+        // Notification system
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 4000);
+        }
+
+        // Auto-save functionality
+        setInterval(() => {
+            if (document.querySelector('input').value) { // Only if form has data
+                saveDraft();
+            }
+        }, 60000); // Auto-save every minute
+    </script>
+</body>
+</html>

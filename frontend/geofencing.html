@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geo-fencing & Safety Zones</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gradient-to-br from-green-50 via-teal-50 to-blue-50 p-6">
+
+<div class="max-w-7xl mx-auto" id="app-container">
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-6 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+          <div class="bg-green-100 p-3 rounded-lg"><i data-lucide="target" class="h-8 w-8 text-green-600"></i></div>
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900">Geo-fencing & Safety Zones</h1>
+            <p class="text-gray-600">Real-time zone monitoring and management</p>
+          </div>
+        </div>
+        <button class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center">
+          <i data-lucide="plus" class="h-5 w-5 mr-2"></i>Create Zone
+        </button>
+    </div>
+    <div id="zoneList" class="bg-white rounded-xl shadow-lg p-6 space-y-4">
+        <p>Loading safety zones...</p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        lucide.createIcons();
+        const token = localStorage.getItem('accessToken');
+        if (!token) {
+            window.location.href = 'login.html';
+            return;
+        }
+        
+        fetch('http://127.0.0.1:5000/api/geofences', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        })
+        .then(response => {
+            if (response.status === 401 || response.status === 422) {
+                localStorage.removeItem('accessToken');
+                window.location.href = 'login.html';
+                return Promise.reject('Unauthorized'); // Stop further processing
+            }
+            return response.json();
+        })
+        .then(safetyZones => {
+            renderZones(safetyZones);
+        })
+        .catch(error => {
+            if (error !== 'Unauthorized') {
+                console.error("Failed to load geo-fences:", error);
+                document.getElementById('zoneList').innerHTML = '<p class="text-red-500">Could not load safety zones.</p>';
+            }
+        });
+    });
+
+    function getZoneTypeColor(type){
+        switch(type){
+            case 'Restricted': return 'bg-red-100 text-red-800 border-red-300';
+            case 'Caution': return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+            case 'Safe': return 'bg-green-100 text-green-800 border-green-300';
+            case 'Monitored': return 'bg-blue-100 text-blue-800 border-blue-300';
+            default: return 'bg-gray-100 text-gray-800 border-gray-300';
+        }
+    }
+
+    function renderZones(safetyZones = []){
+        const zoneContainer = document.getElementById('zoneList');
+        zoneContainer.innerHTML = '';
+
+        if (!safetyZones || safetyZones.length === 0) {
+            zoneContainer.innerHTML = '<p>No safety zones found.</p>';
+            return;
+        }
+
+        safetyZones.forEach(zone => {
+            const zoneCard = document.createElement('div');
+            zoneCard.className = `border-2 rounded-lg p-4 cursor-pointer ${zone.isActive ? 'border-green-200 hover:shadow-md' : 'border-gray-200 bg-gray-50'}`;
+            zoneCard.innerHTML = `
+                <div class="flex justify-between items-start mb-3">
+                    <div class="flex items-center space-x-3">
+                        <div>
+                            <h3 class="font-semibold text-gray-900">${zone.name}</h3>
+                            <p class="text-sm text-gray-600">Created by: ${zone.createdBy}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium border ${getZoneTypeColor(zone.type)}">${zone.type}</span>
+                        <div class="w-2 h-2 rounded-full ${zone.isActive ? 'bg-green-500' : 'bg-gray-400'}" title="${zone.isActive ? 'Active' : 'Inactive'}"></div>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-700 mb-3">${zone.description}</p>
+            `;
+            zoneContainer.appendChild(zoneCard);
+        });
+        lucide.createIcons();
+    }
+</script>
+
+</body>
+</html>
